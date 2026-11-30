@@ -734,42 +734,59 @@
   </div>
 
   <!-- ================= 懸浮動態桌面小助手 ================= -->
-  <div id="petContainer" style="right: 24px; bottom: 12px;" class="fixed z-50 flex flex-col items-end select-none">
+  <!-- ================= 隱藏時顯示的迷你召喚鈕 ================= -->
+  <button id="petSummonBtn" onclick="toggleHidePet(false)" style="display:none; right: 16px; bottom: 16px;"
+    title="召喚小助手出來"
+    class="fixed z-50 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full theme-gradient-badge border-2 border-white/80 shadow-xl text-xs font-black cursor-pointer hover:scale-105 transition">
+    <span id="summonBtnIcon" class="text-base">🐋</span>
+    <span id="summonBtnText">召喚本魚</span>
+  </button>
 
-    <div id="petBubble" class="theme-bubble mb-1 max-w-[280px] sm:max-w-[320px] backdrop-blur-md rounded-2xl p-3.5 shadow-xl border-2 relative transition-all">
-      <div class="flex items-center justify-between gap-2 mb-1">
+  <!-- ================= 懸浮動態桌面小助手 ================= -->
+  <div id="petContainer" style="right: 16px; bottom: 10px;" class="fixed z-50 flex flex-col items-end select-none">
+
+    <div id="petBubble" class="theme-bubble mb-1 max-w-[290px] sm:max-w-[330px] backdrop-blur-md rounded-2xl p-3 shadow-xl border-2 relative transition-all">
+      <!-- 頂部角色名稱與隱藏按鈕 -->
+      <div class="flex items-center justify-between gap-2 mb-1.5">
         <span id="mascotNameTag" class="theme-soft-box theme-text-main text-[11px] font-black px-2.5 py-0.5 rounded-full border">🎀 大肥魚女僕</span>
         <div class="flex items-center gap-1">
-          <button onclick="toggleWalkMode()" id="walkToggleBtn" title="切換自動左右散步" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold hover:bg-amber-200 transition">
-            🚶 散步：開
+          <button onclick="toggleHidePet(true)" title="暫時隱藏小助手不擋畫面"
+            class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold hover:bg-rose-200 transition cursor-pointer">
+            🙈 隱藏
           </button>
-          <button onclick="toggleBubble()" title="收合對話框" class="text-xs opacity-60 hover:opacity-100 px-1 font-bold">✕</button>
+          <button onclick="toggleBubble()" title="收合文字框" class="text-xs opacity-60 hover:opacity-100 px-1 font-bold cursor-pointer">✕</button>
         </div>
       </div>
-      <p id="mascotSpeech" class="text-xs font-medium leading-relaxed">
-        主人您好呀～歡迎來到「台股 簡單!」本魚隨時在這裡陪您看盤喔！左側新增了「個股買前體檢站」，親友推薦股票前先來這裡測一下吧！
-      </p>
-      <div style="background-color: var(--bubble-bg); border-color: var(--bubble-border);" class="w-3 h-3 border-r-2 border-b-2 rotate-45 absolute -bottom-1.5 right-14"></div>
-    </div>
 
-    <div id="petAvatarWrapper" onclick="interactWithPet()" title="點我與小助手互動！" class="cursor-pointer relative group">
-      <div class="opacity-0 group-hover:opacity-100 transition-opacity absolute -left-32 top-2 flex flex-col gap-1 bg-white/95 text-slate-800 p-2 rounded-xl shadow-md border border-slate-200 text-[10px] font-bold z-30">
-        <button onclick="event.stopPropagation(); setMascotPose('happy')" class="px-2 py-0.5 rounded hover:bg-rose-50 text-rose-600 text-left">🙌 開心舉手大笑</button>
-        <button onclick="event.stopPropagation(); setMascotPose('smile')" class="px-2 py-0.5 rounded hover:bg-amber-50 text-amber-700 text-left">😊 溫柔得意微笑</button>
-        <button onclick="event.stopPropagation(); setMascotPose('cheer')" class="px-2 py-0.5 rounded hover:bg-emerald-50 text-emerald-700 text-left">✊ 握拳加油打氣</button>
-        <button onclick="event.stopPropagation(); setMascotPose('normal')" class="px-2 py-0.5 rounded hover:bg-sky-50 text-blue-800 text-left">🎀 乖巧待機姿勢</button>
-        <hr class="border-slate-100 my-0.5"/>
-        <button id="quickSwitchBtn" onclick="event.stopPropagation(); switchCharacter(currentChar === 'fish' ? 'hakimi' : 'fish')"
-          class="px-2 py-1 rounded bg-purple-100 hover:bg-purple-200 text-purple-900 text-left">
-          🌙 切換夜間哈基米
+      <!-- 手機與電腦通用快捷控制列（大小比例 / 換姿勢 / 散步） -->
+      <div class="flex flex-wrap items-center gap-1 mb-1.5 pb-1.5 border-b theme-divider">
+        <button onclick="cyclePetScale()" id="scaleToggleBtn"
+          class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold hover:bg-sky-200 transition cursor-pointer">
+          🔍 大小：中
+        </button>
+        <button onclick="cycleMascotPose()"
+          class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-bold hover:bg-purple-200 transition cursor-pointer">
+          🎭 換姿勢
+        </button>
+        <button onclick="toggleWalkMode()" id="walkToggleBtn"
+          class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold hover:bg-amber-200 transition cursor-pointer">
+          🚶 散步：開
         </button>
       </div>
 
-      <div id="moodBadgeBubble" style="border-color: var(--bubble-border);" class="anim-mood-badge absolute -top-1 left-1 z-30 bg-white/95 border-2 rounded-full px-2 py-0.5 text-sm shadow-md">
+      <p id="mascotSpeech" class="text-xs font-medium leading-relaxed">
+        主人您好呀～歡迎來到「台股 簡單!」本魚隨時在這裡陪您看盤喔！
+      </p>
+      <div style="background-color: var(--bubble-bg); border-color: var(--bubble-border);" class="w-3 h-3 border-r-2 border-b-2 rotate-45 absolute -bottom-1.5 right-12"></div>
+    </div>
+
+    <!-- 角色本體縮放外框（透過 JS 動態調整 width 與 height） -->
+    <div id="petAvatarWrapper" onclick="interactWithPet()" title="點我與小助手互動！" class="cursor-pointer relative group">
+      <div id="moodBadgeBubble" style="border-color: var(--bubble-border);" class="anim-mood-badge absolute -top-1 left-0 z-30 bg-white/95 border-2 rounded-full px-1.5 py-0.5 text-xs shadow-md">
         🎵
       </div>
 
-      <div id="petBody" class="anim-cute-sway relative w-40 h-48 sm:w-44 sm:h-52 flex items-center justify-center">
+      <div id="petBody" style="width: 126px; height: 150px;" class="anim-cute-sway relative flex items-center justify-center transition-all duration-300">
         <img id="mascotImg" src="./mascot.png" alt="看板娘小助手"
           class="w-full h-full object-contain drop-shadow-md pointer-events-none transition-transform duration-200" />
       </div>
