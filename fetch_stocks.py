@@ -87,11 +87,13 @@ def fetch_institutional_investors(now_tw):
                         name = row[0].strip()
                         # 第 4 欄 (index 3) 為買賣差額（元），除以 1e8 轉為「億元」
                         diff_yi = round(float(row[3].replace(",", "")) / 100000000, 2)
-                        if "外資及陸資" in name and "自營商" not in name:
+if ("外陸資" in name or "外資" in name) and "自營商" not in name:
+                            foreign += diff_yi
+                        elif "外資自營商" in name:
                             foreign += diff_yi
                         elif "投信" in name:
                             trust = diff_yi
-                        elif "自營商" in name:
+                        elif "自營商" in name and "外資" not in name:
                             dealer += diff_yi
                         elif "合計" in name:
                             total = diff_yi
