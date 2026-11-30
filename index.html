@@ -2293,13 +2293,54 @@ async function setMascotPose(poseKey) {
 
       renderMarket();
       renderRecommendations();
+renderInstitutionalData(appData.institutional);
 
       const todayStr = new Date().toISOString().slice(0, 10);
       if (!String(appData.updated_at).startsWith(todayStr)) {
         fetchLiveFromBrowser(false);
       }
     }
+function renderInstitutionalData(inst) {
+   const dateBadge = document.getElementById('instDateBadge');
+   const summaryTag = document.getElementById('instSummaryTag');
+   if (!inst) {
+     if (summaryTag) summaryTag.textContent = '尚無最新盤後資料';
+     return;
+   }
+   if (dateBadge) dateBadge.textContent = `${inst.date} 盤後`;
 
+   const formatYi = (elId, val) => {
+     const el = document.getElementById(elId);
+     if (!el) return;
+     const num = Number(val || 0);
+     const sign = num > 0 ? '+' : '';
+     el.textContent = `${sign}${num.toFixed(2)} 億`;
+     el.className = `text-sm md:text-base font-black ${
+       num > 0 ? 'text-rose-600' : num < 0 ? 'text-emerald-600' : 'text-slate-600'
+     }`;
+   };
+
+   formatYi('instForeignVal', inst.foreign);
+   formatYi('instTrustVal', inst.trust);
+   formatYi('instDealerVal', inst.dealer);
+   formatYi('instTotalVal', inst.total);
+
+   if (summaryTag) {
+     if (inst.foreign > 0 && inst.trust > 0) {
+       summaryTag.textContent = '🔥 土洋合作同步買超';
+       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+     } else if (inst.foreign < 0 && inst.trust < 0) {
+       summaryTag.textContent = '❄️ 土洋同步調節賣超';
+       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+     } else if (inst.foreign < 0 && inst.trust > 0) {
+       summaryTag.textContent = '⚖️ 土洋對作（外資賣、投信買）';
+       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+     } else {
+       summaryTag.textContent = inst.total >= 0 ? '📈 法人整體偏多買超' : '📉 法人整體偏空調節';
+       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700';
+     }
+   }
+ }
     function switchRange(rangeKey, shouldRender = true) {
       currentRange = rangeKey;
       const activeBg = currentChar === 'hakimi'
