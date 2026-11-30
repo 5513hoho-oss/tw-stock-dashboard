@@ -956,6 +956,13 @@
           drop: (period, pct) => `主人別擔心！${period}大盤雖然跌了 ${pct}%，但這正是優質 ETF 辦特賣會的時候，我們分批承接就好！`
         },
         noteFooter: "本魚小叮嚀：ETF 本身已經幫主人買進一籃子股票，搭配近 30 日走勢圖觀察位階，逢低分批買進效果最好喔！",
+        sizeQuotes: {
+       shrink: "呀～本魚施展縮小魔法變成迷你版啦！這樣主人的螢幕視野是不是寬敞許多呢？",
+       medium: "調整成剛剛好不擋畫面的舒適大小囉！本魚繼續在角落陪主人喝茶看盤～",
+       large: "解除縮小魔法！本魚恢復原本大小回來陪主人看盤囉～",
+       hide: "好的主人，本魚先去旁邊泡茶休息不擋畫面，需要本魚時隨時點右下角小圖示召喚我喔！",
+       show: "主人召喚本魚啦！茶已經泡好了，我們繼續看盤吧～"
+     },
         // 個股買前體檢分析報告
         analyzePreBuy: (code, name, price, monthPct, posRatio, isETF) => {
           const oddCost10 = Math.round(price * 10);
@@ -1051,6 +1058,13 @@
           drop: (period, pct) => `打起精神來！${period}大盤雖然修正了 ${pct}%，但歷史數據證明每次大回檔都是長期存股族撿便宜的黃金坑喔！`
         },
         noteFooter: "本貓小叮嚀：不要每天被紅綠數字牽著走，盯緊近 30 日趨勢區間、分批布局才是真正的贏家思維喵！",
+        sizeQuotes: {
+       shrink: "喵嗚！體型壓縮 55% 完成！本貓現在變得超輕巧，完全不會擋到你的 K 線圖囉～",
+       medium: "星光比例微調完畢！這個大小既看得到本貓、又不會遮住行情數字喵～",
+       large: "星光能量釋放！本貓完全體回歸啦，是不是很有存在感喵？",
+       hide: "了解喵！本貓先隱身去星海打個盹，要找本貓隨時點右下角召喚鈕就行啦！",
+       show: "喵哈哈！本貓閃亮登場！剛才有沒有想念本貓呀？"
+     },
         analyzePreBuy: (code, name, price, monthPct, posRatio, isETF) => {
           const oddCost10 = Math.round(price * 10);
           if (posRatio >= 80 && monthPct >= 10) {
@@ -2058,20 +2072,86 @@ function renderCheckupReport(shouldSpeak = false) {
       bubble.style.display = bubble.style.display === 'none' ? 'block' : 'none';
     }
 
+    // ================= 助手大小縮放、隱藏與姿勢切換控制 =================
+    const PET_SCALES = [
+      { key: "medium", label: "🔍 大小：中", w: 124, h: 148, quoteKey: "medium", pose: "smile" },
+      { key: "small",  label: "🔍 大小：迷你", w: 88,  h: 106, quoteKey: "shrink", pose: "cheer" },
+      { key: "large",  label: "🔍 大小：大", w: 168, h: 200, quoteKey: "large",  pose: "happy" }
+    ];
+    let currentScaleIdx = window.innerWidth < 640 ? 0 : 2; // 手機預設「中」，電腦預設「大」
+    let currentPoseIdx = 0;
+    const POSE_KEYS = ["normal", "happy", "smile", "cheer"];
+
+    function applyPetScale(idx, shouldSpeak = false) {
+      currentScaleIdx = idx % PET_SCALES.length;
+      const cfg = PET_SCALES[currentScaleIdx];
+      const petBody = document.getElementById('petBody');
+      const btn = document.getElementById('scaleToggleBtn');
+      if (petBody) {
+        petBody.style.width = `${cfg.w}px`;
+        petBody.style.height = `${cfg.h}px`;
+      }
+      if (btn) btn.textContent = cfg.label;
+
+      if (shouldSpeak) {
+        const charObj = CHARACTERS[currentChar];
+        const msg = charObj.sizeQuotes ? charObj.sizeQuotes[cfg.quoteKey] : "已調整小助手大小！";
+        mascotSpeak(msg, cfg.key === "small" ? "🪄" : "✨", cfg.pose);
+      }
+    }
+
+    function cyclePetScale() {
+      applyPetScale(currentScaleIdx + 1, true);
+    }
+
+    function cycleMascotPose() {
+      currentPoseIdx = (currentPoseIdx + 1) % POSE_KEYS.length;
+      const nextPose = POSE_KEYS[currentPoseIdx];
+      const poseNames = { normal: "乖巧待機", happy: "開心大笑", smile: "溫柔微笑", cheer: "加油打氣" };
+      const charObj = CHARACTERS[currentChar];
+      mascotSpeak(`${charObj.selfPronoun}切換成「${poseNames[nextPose]}」姿勢囉！`, "🎭", nextPose);
+    }
+
+    function toggleHidePet(shouldHide) {
+      const charObj = CHARACTERS[currentChar];
+      const petContainer = document.getElementById('petContainer');
+      const summonBtn = document.getElementById('petSummonBtn');
+
+      if (shouldHide) {
+        // 先說一句退場白，0.9 秒後收起變成右下角迷你召喚鈕
+        const byeMsg = charObj.sizeQuotes ? charObj.sizeQuotes.hide : `${charObj.selfPronoun}先退下休息囉！`;
+        mascotSpeak(byeMsg, "🙈", "smile");
+        document.getElementById('summonBtnIcon').textContent = charObj.icon;
+        document.getElementById('summonBtnText').textContent = `召喚${charObj.selfPronoun}`;
+
+        setTimeout(() => {
+          petContainer.style.display = 'none';
+          summonBtn.style.display = 'flex';
+        }, 1100);
+      } else {
+        summonBtn.style.display = 'none';
+        petContainer.style.display = 'flex';
+        petContainer.style.right = '16px';
+        const hiMsg = charObj.sizeQuotes ? charObj.sizeQuotes.show : `${charObj.selfPronoun}回來囉！`;
+        mascotSpeak(hiMsg, "🙌", "happy");
+      }
+    }
+
     function toggleWalkMode() {
       isWalking = !isWalking;
       document.getElementById('walkToggleBtn').textContent = isWalking ? '🚶 散步：開' : '🚶 散步：關';
-      if (!isWalking) document.getElementById('petContainer').style.right = '24px';
+      if (!isWalking) document.getElementById('petContainer').style.right = '16px';
     }
 
     setInterval(() => {
       if (!isWalking || isHandoverPlaying) return;
       const container = document.getElementById('petContainer');
+      if (!container || container.style.display === 'none') return;
       const petBody = document.getElementById('petBody');
-      const maxOffset = Math.min(window.innerWidth - 220, 480);
-      if (maxOffset <= 40) return;
+      const maxOffset = Math.min(window.innerWidth - 180, 420);
+      if (maxOffset <= 30) return;
 
-      const randomRight = Math.floor(Math.random() * maxOffset) + 24;
+      const randomRight = Math.floor(Math.random() * maxOffset) + 16;
       container.style.right = `${randomRight}px`;
 
       petBody.classList.remove('anim-cute-sway');
