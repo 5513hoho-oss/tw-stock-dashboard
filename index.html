@@ -787,7 +787,7 @@
       </div>
 
       <div id="petBody" style="width: 126px; height: 150px;" class="anim-cute-sway relative flex items-center justify-center transition-all duration-300">
-        <img id="mascotImg" src="./mascot.png" alt="看板娘小助手"
+        <img id="mascotImg" src="./mascot.jpg" alt="看板娘小助手"
           class="w-full h-full object-contain drop-shadow-md pointer-events-none opacity-0 transition-all duration-200" />
       </div>
     </div>
@@ -936,7 +936,7 @@
         switchBtnLabel: "🌙 切換夜間哈基米",
         chartColors: ['#1e3a8a', '#0284c7', '#eab308'],
         poses: {
-          normal: "./mascot.png",
+          normal: "./mascot.jpg",
           happy:  "./mascot_happy.jpg",
           smile:  "./mascot_smile.jpg",
           cheer:  "./mascot_cheer.jpg"
@@ -1882,7 +1882,7 @@ function renderCheckupReport(shouldSpeak = false) {
     }
 
     // ================= 5. 雙角色主題與交接班動畫 =================
-    function processTransparentImage(srcUrl, fallbackUrl = "./mascot.png") {
+    function processTransparentImage(srcUrl, fallbackUrl = "./mascot.jpg") {
       return new Promise((resolve) => {
         if (transparentCache[srcUrl]) {
           resolve(transparentCache[srcUrl]);
@@ -1934,7 +1934,7 @@ function renderCheckupReport(shouldSpeak = false) {
         };
         tempImg.onerror = () => {
           if (srcUrl !== fallbackUrl) {
-            processTransparentImage(fallbackUrl, "./mascot.png").then(resolve);
+            processTransparentImage(fallbackUrl, "./mascot.jpg").then(resolve);
           } else {
             resolve(srcUrl);
           }
