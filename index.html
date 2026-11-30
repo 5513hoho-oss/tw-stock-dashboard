@@ -367,16 +367,49 @@
               <canvas id="marketChart"></canvas>
             </div>
           </div>
-          <!-- 三大法人買賣超籌碼看板 -->
+         <!-- 三大法人買賣超籌碼看板 -->
     <div id="institutionalCard" class="mt-4 pt-4 border-t border-slate-200/60">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-1.5">
           <span class="text-sm">🏛️</span>
           <span class="theme-text-main text-xs md:text-sm font-black">三大法人買賣超（現貨）</span>
+          <button type="button" onclick="toggleInstHelp()" title="點擊查看三大法人新手介紹"
+            class="w-5 h-5 rounded-full theme-soft-box theme-text-main border text-xs font-black flex items-center justify-center hover:scale-110 transition cursor-pointer">
+            ?
+          </button>
           <span id="instDateBadge" class="text-[11px] px-2 py-0.5 rounded-full theme-soft-box theme-text-muted font-bold">盤後統計</span>
         </div>
-        <span id="instSummaryTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">載入中...</span>
+        <button type="button" id="instSummaryTag" onclick="explainCurrentInstState()" title="點擊讓小助手白話解說盤勢"
+          class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 hover:scale-105 transition cursor-pointer flex items-center gap-1">
+          <span>載入中...</span>
+        </button>
       </div>
+
+      <!-- 新手白話小百科（預設隱藏，點擊 ? 展開） -->
+      <div id="instHelpBox" class="hidden mb-3 p-3.5 rounded-2xl theme-soft-box border text-xs leading-relaxed space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-black theme-text-main">💡 什麼是「三大法人」？為什麼要看他們？</span>
+          <button type="button" onclick="toggleInstHelp()" class="theme-text-muted hover:opacity-75 font-bold cursor-pointer">✕ 收起</button>
+        </div>
+        <p class="theme-text-muted">
+          股市裡資金最雄厚的三群專業機構，每天下午 15:00 公布買賣金額。<strong class="text-rose-600">紅字（+）代表買進大於賣出（買超）</strong>，<strong class="text-emerald-600">綠字（-）代表賣出大於買進（賣超）</strong>：
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
+          <div class="bg-white/70 rounded-xl p-2.5 border border-slate-200/50">
+            <div class="font-black text-slate-800 mb-0.5">🌍 外資（國外大型基金）</div>
+            <div class="text-[11px] text-slate-600">銀彈最多、最能左右大盤漲跌！專買台積電等大型權值股，連續大買時大盤容易走多。</div>
+          </div>
+          <div class="bg-white/70 rounded-xl p-2.5 border border-slate-200/50">
+            <div class="font-black text-slate-800 mb-0.5">🇹🇼 投信（國內基金/ETF）</div>
+            <div class="text-[11px] text-slate-600">台灣本地的基金經理人，擅長操作波段與中小型股；常在季底衝刺績效（作帳行情）。</div>
+          </div>
+          <div class="bg-white/70 rounded-xl p-2.5 border border-slate-200/50">
+            <div class="font-black text-slate-800 mb-0.5">⚡ 自營商（券商自有資金）</div>
+            <div class="text-[11px] text-slate-600">證券商拿自己的錢操作，節奏最快、偏短線進出或權證避險，對長線趨勢影響較小。</div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="theme-soft-box rounded-2xl p-2.5 border text-center">
           <div class="theme-text-muted text-[11px] font-bold mb-0.5">外資及陸資</div>
@@ -2300,47 +2333,75 @@ renderInstitutionalData(appData.institutional);
         fetchLiveFromBrowser(false);
       }
     }
-function renderInstitutionalData(inst) {
-   const dateBadge = document.getElementById('instDateBadge');
-   const summaryTag = document.getElementById('instSummaryTag');
-   if (!inst) {
-     if (summaryTag) summaryTag.textContent = '尚無最新盤後資料';
-     return;
-   }
-   if (dateBadge) dateBadge.textContent = `${inst.date} 盤後`;
+let currentInstExplanation = "";
 
-   const formatYi = (elId, val) => {
-     const el = document.getElementById(elId);
-     if (!el) return;
-     const num = Number(val || 0);
-     const sign = num > 0 ? '+' : '';
-     el.textContent = `${sign}${num.toFixed(2)} 億`;
-     el.className = `text-sm md:text-base font-black ${
-       num > 0 ? 'text-rose-600' : num < 0 ? 'text-emerald-600' : 'text-slate-600'
-     }`;
-   };
+    function toggleInstHelp() {
+      const box = document.getElementById('instHelpBox');
+      if (box) box.classList.toggle('hidden');
+    }
 
-   formatYi('instForeignVal', inst.foreign);
-   formatYi('instTrustVal', inst.trust);
-   formatYi('instDealerVal', inst.dealer);
-   formatYi('instTotalVal', inst.total);
+    function explainCurrentInstState() {
+      if (!currentInstExplanation) return;
+      // 若小助手目前被隱藏或對話框縮起，自動展開並讓角色換上認真講解的表情
+      const petContainer = document.getElementById('petContainer');
+      const speechBubble = document.getElementById('petSpeechBubble');
+      const speechText = document.getElementById('petSpeechText');
+      if (petContainer) petContainer.classList.remove('hidden');
+      if (speechBubble) speechBubble.classList.remove('hidden');
+      if (speechText) speechText.textContent = currentInstExplanation;
+      if (typeof setMascotPose === 'function') setMascotPose('smile');
+    }
 
-   if (summaryTag) {
-     if (inst.foreign > 0 && inst.trust > 0) {
-       summaryTag.textContent = '🔥 土洋合作同步買超';
-       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-     } else if (inst.foreign < 0 && inst.trust < 0) {
-       summaryTag.textContent = '❄️ 土洋同步調節賣超';
-       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-     } else if (inst.foreign < 0 && inst.trust > 0) {
-       summaryTag.textContent = '⚖️ 土洋對作（外資賣、投信買）';
-       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-     } else {
-       summaryTag.textContent = inst.total >= 0 ? '📈 法人整體偏多買超' : '📉 法人整體偏空調節';
-       summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700';
-     }
-   }
- }
+    function renderInstitutionalData(inst) {
+      const dateBadge = document.getElementById('instDateBadge');
+      const summaryTag = document.getElementById('instSummaryTag');
+      if (!inst) {
+        if (summaryTag) summaryTag.innerHTML = '<span>尚無最新盤後資料</span>';
+        currentInstExplanation = "主人～目前還沒抓到最新的三大法人盤後資料喔，每天下午 3 點過後就會更新囉！";
+        return;
+      }
+      if (dateBadge) dateBadge.textContent = `${inst.date} 盤後`;
+
+      const formatYi = (elId, val) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const num = Number(val || 0);
+        const sign = num > 0 ? '+' : '';
+        el.textContent = `${sign}${num.toFixed(2)} 億`;
+        el.className = `text-sm md:text-base font-black ${
+          num > 0 ? 'text-rose-600' : num < 0 ? 'text-emerald-600' : 'text-slate-600'
+        }`;
+      };
+
+      formatYi('instForeignVal', inst.foreign);
+      formatYi('instTrustVal', inst.trust);
+      formatYi('instDealerVal', inst.dealer);
+      formatYi('instTotalVal', inst.total);
+
+      if (summaryTag) {
+        if (inst.foreign > 0 && inst.trust > 0) {
+          summaryTag.innerHTML = '<span>🔥 土洋合作同步買超</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 hover:scale-105 transition cursor-pointer flex items-center gap-1';
+          currentInstExplanation = `主人請看！「土洋合作」就是外資（洋）和台灣投信（土）一起買進！代表國內外大戶都看好後市，通常是台股最強勢的多頭訊號喔！`;
+        } else if (inst.foreign < 0 && inst.trust < 0) {
+          summaryTag.innerHTML = '<span>❄️ 土洋同步調節賣超</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 hover:scale-105 transition cursor-pointer flex items-center gap-1';
+          currentInstExplanation = `主人注意喔～現在外資和投信都在賣股票回收資金，大盤短線容易震盪拉回，建議分批慢慢買、不要一次梭哈喔！`;
+        } else if (inst.foreign < 0 && inst.trust > 0) {
+          summaryTag.innerHTML = '<span>⚖️ 土洋對作（外資賣、投信買）</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:scale-105 transition cursor-pointer flex items-center gap-1';
+          currentInstExplanation = `主人～「土洋對作」就是外國資金（洋）在賣大型權值股，但台灣本地的投信基金（土）正在買進中小型股護盤！這時候常會出現「大盤指數跌，但中小型股很活潑」的現象喔！`;
+        } else if (inst.foreign > 0 && inst.trust < 0) {
+          summaryTag.innerHTML = '<span>⚖️ 土洋對作（外資買、投信賣）</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:scale-105 transition cursor-pointer flex items-center gap-1';
+          currentInstExplanation = `主人～現在是外資（洋）在買大型權值股撐住大盤，但台灣投信（土）在獲利了結中小型股，資金正往台積電等大型股集中喔！`;
+        } else {
+          summaryTag.innerHTML = `<span>${inst.total >= 0 ? '📈 法人整體偏多買超' : '📉 法人整體偏空調節'}</span><span class="underline ml-0.5">點我解說</span>`;
+          summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 hover:scale-105 transition cursor-pointer flex items-center gap-1';
+          currentInstExplanation = `主人～把外資、投信、自營商今天買賣的錢加起來是 ${inst.total >= 0 ? '買超' : '賣超'} ${Math.abs(inst.total).toFixed(2)} 億元，可以當作觀察大戶資金流向的參考喔！`;
+        }
+      }
+    }
     function switchRange(rangeKey, shouldRender = true) {
       currentRange = rangeKey;
       const activeBg = currentChar === 'hakimi'
