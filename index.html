@@ -788,7 +788,7 @@
 
       <div id="petBody" style="width: 126px; height: 150px;" class="anim-cute-sway relative flex items-center justify-center transition-all duration-300">
         <img id="mascotImg" src="./mascot.png" alt="看板娘小助手"
-          class="w-full h-full object-contain drop-shadow-md pointer-events-none transition-transform duration-200" />
+          class="w-full h-full object-contain drop-shadow-md pointer-events-none opacity-0 transition-all duration-200" />
       </div>
     </div>
   </div>
@@ -1959,6 +1959,7 @@ function renderCheckupReport(shouldSpeak = false) {
       if (imgEl && imgEl.src !== cleanSrc) {
         imgEl.src = cleanSrc;
       }
+      img.classList.remove('opacity-0');
     }
 
     function mascotSpeak(text, moodEmoji = "🎵", poseKey = "normal") {
@@ -2596,7 +2597,7 @@ function renderCheckupReport(shouldSpeak = false) {
     preloadAllCharacters();
     applyCharacterTheme(CHARACTERS.fish);
     setMascotPose("normal");
-
+applyPetScale(currentScaleIdx, false);
     document.getElementById('budgetInput').addEventListener('input', renderRecommendations);
     loadRealData();
     if (userHoldings.length > 0) refreshAllHoldingsLive(false);
