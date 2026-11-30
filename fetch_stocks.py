@@ -1,4 +1,5 @@
 import json
+import ssl
 import urllib.request
 import urllib.parse
 from datetime import datetime, timezone, timedelta
@@ -58,11 +59,61 @@ def parse_range_data(symbol, interval, range_str, time_fmt):
         "points": points
     }
 
+def fetch_institutional_investors(now_tw):
+    """抓取證交所三大法人買賣超金額（換算為億元），若遇假日則自動往前找最近交易日"""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+
+    for days_back in range(7):
+        target_dt = now_tw - timedelta(days=days_back)
+        if target_dt.weekday() >= 5:  # 跳過週六日
+            continue
+        date_str = target_dt.strftime("%Y%m%d")
+        url = f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate={date_str}&response=json"
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+            "Accept": "application/json"
+        })
+        try:
+            with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                if data.get("stat") == "OK" and data.get("data"):
+                    foreign = 0.0
+                    trust = 0.0
+                    dealer = 0.0
+                    total = 0.0
+                    for row in data["data"]:
+                        name = row[0].strip()
+                        # 第 4 欄 (index 3) 為買賣差額（元），除以 1e8 轉為「億元」
+                        diff_yi = round(float(row[3].replace(",", "")) / 100000000, 2)
+                        if "外資及陸資" in name and "自營商" not in name:
+                            foreign += diff_yi
+                        elif "投信" in name:
+                            trust = diff_yi
+                        elif "自營商" in name:
+                            dealer += diff_yi
+                        elif "合計" in name:
+                            total = diff_yi
+
+                    return {
+                        "date": target_dt.strftime("%Y/%m/%d"),
+                        "foreign": round(foreign, 2),
+                        "trust": round(trust, 2),
+                        "dealer": round(dealer, 2),
+                        "total": round(total, 2)
+                    }
+        except Exception as e:
+            print(f"查詢 {date_str} 三大法人失敗: {e}")
+
+    return None
+
 def main():
     now_tw = datetime.now(TW_TZ)
     output = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M"),
         "market_ranges": {},
+        "institutional": None,
         "stocks": []
     }
 
@@ -72,6 +123,12 @@ def main():
         output["market_ranges"]["1mo"] = parse_range_data("^TWII", "1d", "1mo", "%m/%d")
     except Exception as e:
         print(f"抓取大盤失敗: {e}")
+
+    # 抓取三大法人買賣超
+    inst_data = fetch_institutional_investors(now_tw)
+    if inst_data:
+        output["institutional"] = inst_data
+        print(f"三大法人更新成功 ({inst_data['date']}): 外資 {inst_data['foreign']} 億, 投信 {inst_data['trust']} 億, 自營商 {inst_data['dealer']} 億")
 
     # 抓取 9 檔股票/ETF 最新報價與近 30 日歷史走勢
     for item in STOCKS:
@@ -110,7 +167,7 @@ def main():
 
     with open("stock_data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print("stock_data.json 含個股走勢更新完成！")
+    print("stock_data.json 含三大法人與個股走勢更新完成！")
 
 if __name__ == "__main__":
     main()
