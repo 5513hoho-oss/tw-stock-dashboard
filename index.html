@@ -1951,15 +1951,20 @@ function renderCheckupReport(shouldSpeak = false) {
       });
     }
 
-    async function setMascotPose(poseKey) {
+async function setMascotPose(poseKey) {
       const charObj = CHARACTERS[currentChar];
       const targetUrl = charObj.poses[poseKey] || charObj.poses.normal;
-      const cleanSrc = await processTransparentImage(targetUrl, charObj.poses.normal);
       const imgEl = document.getElementById('mascotImg');
-      if (imgEl && imgEl.src !== cleanSrc) {
-        imgEl.src = cleanSrc;
+      try {
+        const cleanSrc = await processTransparentImage(targetUrl, charObj.poses.normal);
+        if (imgEl && imgEl.src !== cleanSrc) {
+          imgEl.src = cleanSrc;
+        }
+      } catch (err) {
+        if (imgEl && !imgEl.src) imgEl.src = targetUrl;
+      } finally {
+        if (imgEl) imgEl.classList.remove('opacity-0');
       }
-      img.classList.remove('opacity-0');
     }
 
     function mascotSpeak(text, moodEmoji = "🎵", poseKey = "normal") {
@@ -2597,7 +2602,8 @@ function renderCheckupReport(shouldSpeak = false) {
     preloadAllCharacters();
     applyCharacterTheme(CHARACTERS.fish);
     setMascotPose("normal");
-applyPetScale(currentScaleIdx, false);
+    applyPetScale(currentScaleIdx, false);
+    setTimeout(() => document.getElementById('mascotImg')?.classList.remove('opacity-0'), 1200);
     document.getElementById('budgetInput').addEventListener('input', renderRecommendations);
     loadRealData();
     if (userHoldings.length > 0) refreshAllHoldingsLive(false);
