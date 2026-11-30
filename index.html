@@ -384,7 +384,14 @@
           <span>載入中...</span>
         </button>
       </div>
-
+<!-- 籌碼狀態說明小框框（預設隱藏，點擊右上角標籤展開） -->
+      <div id="instStateBox" class="hidden mb-3 p-3.5 rounded-2xl theme-soft-box border text-xs leading-relaxed">
+        <div class="flex items-center justify-between mb-1">
+          <span id="instStateTitle" class="font-black theme-text-main">📊 盤勢籌碼白話解讀</span>
+          <button type="button" onclick="toggleInstStateBox()" class="theme-text-muted hover:opacity-75 font-bold cursor-pointer">✕ 收起</button>
+        </div>
+        <p id="instStateDesc" class="theme-text-muted"></p>
+      </div>
       <!-- 新手白話小百科（預設隱藏，點擊 ? 展開） -->
       <div id="instHelpBox" class="hidden mb-3 p-3.5 rounded-2xl theme-soft-box border text-xs leading-relaxed space-y-2">
         <div class="flex items-center justify-between">
@@ -2333,23 +2340,26 @@ renderInstitutionalData(appData.institutional);
         fetchLiveFromBrowser(false);
       }
     }
-let currentInstExplanation = "";
+let currentInstTitle = "";
+    let currentInstExplanation = "";
 
     function toggleInstHelp() {
       const box = document.getElementById('instHelpBox');
       if (box) box.classList.toggle('hidden');
     }
 
+    function toggleInstStateBox() {
+      const box = document.getElementById('instStateBox');
+      const titleEl = document.getElementById('instStateTitle');
+      const descEl = document.getElementById('instStateDesc');
+      if (!box) return;
+      if (titleEl) titleEl.textContent = currentInstTitle;
+      if (descEl) descEl.textContent = currentInstExplanation;
+      box.classList.toggle('hidden');
+    }
+
     function explainCurrentInstState() {
-      if (!currentInstExplanation) return;
-      // 若小助手目前被隱藏或對話框縮起，自動展開並讓角色換上認真講解的表情
-      const petContainer = document.getElementById('petContainer');
-      const speechBubble = document.getElementById('petSpeechBubble');
-      const speechText = document.getElementById('petSpeechText');
-      if (petContainer) petContainer.classList.remove('hidden');
-      if (speechBubble) speechBubble.classList.remove('hidden');
-      if (speechText) speechText.textContent = currentInstExplanation;
-      if (typeof setMascotPose === 'function') setMascotPose('smile');
+      toggleInstStateBox();
     }
 
     function renderInstitutionalData(inst) {
@@ -2357,7 +2367,8 @@ let currentInstExplanation = "";
       const summaryTag = document.getElementById('instSummaryTag');
       if (!inst) {
         if (summaryTag) summaryTag.innerHTML = '<span>尚無最新盤後資料</span>';
-        currentInstExplanation = "主人～目前還沒抓到最新的三大法人盤後資料喔，每天下午 3 點過後就會更新囉！";
+        currentInstTitle = "⏳ 尚無盤後籌碼資料";
+        currentInstExplanation = "目前尚未取得最新交易日的三大法人買賣超統計，證交所通常於每個交易日下午 15:00 左右公布數據。";
         return;
       }
       if (dateBadge) dateBadge.textContent = `${inst.date} 盤後`;
@@ -2380,25 +2391,30 @@ let currentInstExplanation = "";
 
       if (summaryTag) {
         if (inst.foreign > 0 && inst.trust > 0) {
-          summaryTag.innerHTML = '<span>🔥 土洋合作同步買超</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.innerHTML = '<span>🔥 土洋合作同步買超</span><span class="underline ml-0.5">說明</span>';
           summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 hover:scale-105 transition cursor-pointer flex items-center gap-1';
-          currentInstExplanation = `主人請看！「土洋合作」就是外資（洋）和台灣投信（土）一起買進！代表國內外大戶都看好後市，通常是台股最強勢的多頭訊號喔！`;
+          currentInstTitle = "🔥 什麼是「土洋合作同步買超」？";
+          currentInstExplanation = "「洋」代表外資，「土」代表台灣本地投信。當兩大機構同時站在買方，表示國內外專業法人一致看好後市，資金動能最強，大盤與權值股通常較容易走多頭趨勢。";
         } else if (inst.foreign < 0 && inst.trust < 0) {
-          summaryTag.innerHTML = '<span>❄️ 土洋同步調節賣超</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.innerHTML = '<span>❄️ 土洋同步調節賣超</span><span class="underline ml-0.5">說明</span>';
           summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 hover:scale-105 transition cursor-pointer flex items-center gap-1';
-          currentInstExplanation = `主人注意喔～現在外資和投信都在賣股票回收資金，大盤短線容易震盪拉回，建議分批慢慢買、不要一次梭哈喔！`;
+          currentInstTitle = "❄️ 什麼是「土洋同步調節賣超」？";
+          currentInstExplanation = "外資與台灣投信同步賣出股票回收資金，代表法人短線態度轉趨保守。此時大盤容易面臨回檔或震盪整理，新手操作宜分批布局、避免單筆追高。";
         } else if (inst.foreign < 0 && inst.trust > 0) {
-          summaryTag.innerHTML = '<span>⚖️ 土洋對作（外資賣、投信買）</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.innerHTML = '<span>⚖️ 土洋對作（外資賣、投信買）</span><span class="underline ml-0.5">說明</span>';
           summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:scale-105 transition cursor-pointer flex items-center gap-1';
-          currentInstExplanation = `主人～「土洋對作」就是外國資金（洋）在賣大型權值股，但台灣本地的投信基金（土）正在買進中小型股護盤！這時候常會出現「大盤指數跌，但中小型股很活潑」的現象喔！`;
+          currentInstTitle = "⚖️ 什麼是「土洋對作（外資賣、投信買）」？";
+          currentInstExplanation = "「洋」指外資，「土」指台灣投信。當外資在提款賣出大型權值股（如台積電）壓抑指數時，國內投信基金卻持續買進中小型股或高股息成分股護盤，盤面常呈現「指數跌、但中小型股活蹦亂跳」的輪動格局。";
         } else if (inst.foreign > 0 && inst.trust < 0) {
-          summaryTag.innerHTML = '<span>⚖️ 土洋對作（外資買、投信賣）</span><span class="underline ml-0.5">點我解說</span>';
+          summaryTag.innerHTML = '<span>⚖️ 土洋對作（外資買、投信賣）</span><span class="underline ml-0.5">說明</span>';
           summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:scale-105 transition cursor-pointer flex items-center gap-1';
-          currentInstExplanation = `主人～現在是外資（洋）在買大型權值股撐住大盤，但台灣投信（土）在獲利了結中小型股，資金正往台積電等大型股集中喔！`;
+          currentInstTitle = "⚖️ 什麼是「土洋對作（外資買、投信賣）」？";
+          currentInstExplanation = "外資資金回流買進大型權值股推升指數，但台灣投信正對中小型股獲利了結，市場資金正往大型權值股集中。";
         } else {
-          summaryTag.innerHTML = `<span>${inst.total >= 0 ? '📈 法人整體偏多買超' : '📉 法人整體偏空調節'}</span><span class="underline ml-0.5">點我解說</span>`;
+          summaryTag.innerHTML = `<span>${inst.total >= 0 ? '📈 法人整體偏多買超' : '📉 法人整體偏空調節'}</span><span class="underline ml-0.5">說明</span>`;
           summaryTag.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 hover:scale-105 transition cursor-pointer flex items-center gap-1';
-          currentInstExplanation = `主人～把外資、投信、自營商今天買賣的錢加起來是 ${inst.total >= 0 ? '買超' : '賣超'} ${Math.abs(inst.total).toFixed(2)} 億元，可以當作觀察大戶資金流向的參考喔！`;
+          currentInstTitle = `📊 三大法人合計${inst.total >= 0 ? '買超' : '賣超'} ${Math.abs(inst.total).toFixed(2)} 億元`;
+          currentInstExplanation = "將外資、投信與自營商當日的買賣差額加總，可快速掌握整體機構資金當天是淨流入還是淨流出台股。";
         }
       }
     }
