@@ -67,7 +67,7 @@ def fetch_institutional_investors(now_tw):
 
     for days_back in range(7):
         target_dt = now_tw - timedelta(days=days_back)
-        if target_dt.weekday() >= 5:  # 跳過週六日
+        if target_dt.weekday() >= 5:
             continue
         date_str = target_dt.strftime("%Y%m%d")
         url = f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate={date_str}&response=json"
@@ -85,9 +85,8 @@ def fetch_institutional_investors(now_tw):
                     total = 0.0
                     for row in data["data"]:
                         name = row[0].strip()
-                        # 第 4 欄 (index 3) 為買賣差額（元），除以 1e8 轉為「億元」
                         diff_yi = round(float(row[3].replace(",", "")) / 100000000, 2)
-if ("外陸資" in name or "外資" in name) and "自營商" not in name:
+                        if ("外陸資" in name or "外資" in name) and "自營商" not in name:
                             foreign += diff_yi
                         elif "外資自營商" in name:
                             foreign += diff_yi
@@ -126,13 +125,11 @@ def main():
     except Exception as e:
         print(f"抓取大盤失敗: {e}")
 
-    # 抓取三大法人買賣超
     inst_data = fetch_institutional_investors(now_tw)
     if inst_data:
         output["institutional"] = inst_data
         print(f"三大法人更新成功 ({inst_data['date']}): 外資 {inst_data['foreign']} 億, 投信 {inst_data['trust']} 億, 自營商 {inst_data['dealer']} 億")
 
-    # 抓取 9 檔股票/ETF 最新報價與近 30 日歷史走勢
     for item in STOCKS:
         try:
             res = fetch_yahoo_chart(item["yahoo"], interval="1d", range_str="1mo")
