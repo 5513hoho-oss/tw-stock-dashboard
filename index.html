@@ -367,6 +367,35 @@
               <canvas id="marketChart"></canvas>
             </div>
           </div>
+          <!-- 三大法人買賣超籌碼看板 -->
+    <div id="institutionalCard" class="mt-4 pt-4 border-t border-slate-200/60">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm">🏛️</span>
+          <span class="theme-text-main text-xs md:text-sm font-black">三大法人買賣超（現貨）</span>
+          <span id="instDateBadge" class="text-[11px] px-2 py-0.5 rounded-full theme-soft-box theme-text-muted font-bold">盤後統計</span>
+        </div>
+        <span id="instSummaryTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">載入中...</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="theme-soft-box rounded-2xl p-2.5 border text-center">
+          <div class="theme-text-muted text-[11px] font-bold mb-0.5">外資及陸資</div>
+          <div id="instForeignVal" class="text-sm md:text-base font-black text-slate-700">--</div>
+        </div>
+        <div class="theme-soft-box rounded-2xl p-2.5 border text-center">
+          <div class="theme-text-muted text-[11px] font-bold mb-0.5">投信（國內基金）</div>
+          <div id="instTrustVal" class="text-sm md:text-base font-black text-slate-700">--</div>
+        </div>
+        <div class="theme-soft-box rounded-2xl p-2.5 border text-center">
+          <div class="theme-text-muted text-[11px] font-bold mb-0.5">自營商</div>
+          <div id="instDealerVal" class="text-sm md:text-base font-black text-slate-700">--</div>
+        </div>
+        <div class="theme-soft-box rounded-2xl p-2.5 border text-center">
+          <div class="theme-text-muted text-[11px] font-bold mb-0.5">三大法人合計</div>
+          <div id="instTotalVal" class="text-sm md:text-base font-black text-slate-700">--</div>
+        </div>
+      </div>
+    </div>
         </section>
 
         <section class="maid-card rounded-3xl p-5 md:p-6">
