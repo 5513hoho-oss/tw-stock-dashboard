@@ -2597,13 +2597,19 @@ async function setMascotPose(poseKey) {
       `;
     }
 
-    // 啟動初始化
+// 啟動初始化
     loadHoldingsFromStorage();
     preloadAllCharacters();
     applyCharacterTheme(CHARACTERS.fish);
     setMascotPose("normal");
     applyPetScale(currentScaleIdx, false);
-    setTimeout(() => document.getElementById('mascotImg')?.classList.remove('opacity-0'), 1200);
+    window.addEventListener('load', () => {
+      setMascotPose("normal");
+    });
+    setTimeout(() => {
+      setMascotPose("normal");
+      document.getElementById('mascotImg')?.classList.remove('opacity-0');
+    }, 1000);
     document.getElementById('budgetInput').addEventListener('input', renderRecommendations);
     loadRealData();
     if (userHoldings.length > 0) refreshAllHoldingsLive(false);
