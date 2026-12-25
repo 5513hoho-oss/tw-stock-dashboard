@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25 11:26",
+  "updated_at": "2026-12-25 13:11",
   "market_ranges": {
     "1d": {
-      "base_price": 37271.13,
+      "base_price": 37271.1,
       "open": 37874.51,
       "current": 38040.02,
-      "change": 768.89,
+      "change": 768.92,
       "change_pct": 2.06,
       "labels": [
         "09:00",
