@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 17:51",
+  "updated_at": "2026-12-30 19:57",
   "market_ranges": {
     "1d": {
       "base_price": 37870.3,
@@ -244,9 +244,9 @@
   "institutional": {
     "date": "2026/12/30",
     "foreign": -164.41,
-    "trust": 14.92,
+    "trust": 19.6,
     "dealer": 64.05,
-    "total": -85.44
+    "total": -80.76
   },
   "stocks": [
     {
